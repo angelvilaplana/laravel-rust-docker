@@ -28,15 +28,15 @@ These rules apply to every contributor and agent, and take precedence over any o
 
 ## Commands
 
-Run every command inside the container with `docker compose exec app <command>`. The image has no `rustfmt` or `clippy`; install them once per container with `rustup component add rustfmt clippy`.
+Use the scripts in `bin/`, which run everything inside the containers.
 
-- Run tests: `cargo test` (filter by name, e.g. `cargo test posts`)
-- Run app commands: `laravel <command>` (e.g. `laravel route:list`, `laravel list`, `laravel migrate`), or `cargo run -- <command>` if the `laravel` CLI is not installed
-- Lint Rust: `cargo clippy --all-targets`
-- Format Rust: `cargo fmt`
-- Typecheck frontend: `npm run types:check`
-- Lint/format frontend: `npm run check` / `npm run check:fix`
-- Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
+- Start or stop the project: `bin/start`, `bin/stop`
+- Run tests: `bin/test` (filter by name, e.g. `bin/test posts`)
+- Run app commands: `bin/laravel <command>` (e.g. `bin/laravel route:list`, `bin/laravel migrate`)
+- Check formatting, lints and types: `bin/check`
+- Format Rust: `bin/cargo fmt`
+- Fix frontend lint and formatting: `bin/npm run check:fix`
+- Build frontend assets: `bin/npm run build` (or `bin/npm run build:ssr` for SSR)
 
 ## Conventions
 

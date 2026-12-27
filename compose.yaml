@@ -35,9 +35,9 @@ services:
     db:
         image: postgres:19-alpine
         environment:
-            POSTGRES_USER: ${DB_USERNAME:?Set DB_USERNAME in .env}
-            POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
-            POSTGRES_DB: ${DB_DATABASE:?Set DB_DATABASE in .env}
+            POSTGRES_USER: ${DB_USERNAME:?Run bin/setup first}
+            POSTGRES_PASSWORD: ${DB_PASSWORD:?Run bin/setup first}
+            POSTGRES_DB: ${DB_DATABASE:?Run bin/setup first}
         volumes:
             - pgdata:/var/lib/postgresql
         healthcheck:

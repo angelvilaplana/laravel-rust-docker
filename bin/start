@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+docker compose up --detach --wait
+echo "Laravel is running at http://$(docker compose port app 8000)"

@@ -6,7 +6,7 @@ TypeScript and Tailwind. Docker is the only requirement: Rust and Node run insid
 ## Getting started
 
 ```sh
-./setup.sh
+bin/setup
 ```
 
 The script creates `.env` with random secrets and starts every service. The first build takes a few minutes. Then open
@@ -14,16 +14,21 @@ The script creates `.env` with random secrets and starts every service. The firs
 
 ## Commands
 
-| Task | Command |
+| Command | Purpose |
 |---|---|
-| Start / stop | `docker compose up -d` / `docker compose down` |
-| Follow the logs | `docker compose logs -f app` |
-| Run the tests | `docker compose exec app cargo test` |
-| Run the migrations | `docker compose exec app cargo run -- migrate` |
-| List the routes | `docker compose exec app cargo run -- route:list` |
-| Open a SQL console | `docker compose exec db sh -c 'psql -U $POSTGRES_USER $POSTGRES_DB'` |
-
-`docker compose down -v` also deletes the database.
+| `bin/setup` | Create `.env` with random secrets and start the project |
+| `bin/start` | Start every service |
+| `bin/stop` | Stop every service and keep the data |
+| `bin/restart` | Stop and start every service, applying `.env` changes |
+| `bin/status` | Show the state of every service |
+| `bin/logs [service]` | Follow the logs |
+| `bin/bash` | Open a shell in the application container |
+| `bin/laravel <command>` | Run a Laravel command, such as `bin/laravel migrate` |
+| `bin/cargo <command>` | Run Cargo, such as `bin/cargo add uuid` |
+| `bin/npm <command>` | Run npm, such as `bin/npm install` |
+| `bin/test [filter]` | Run the tests |
+| `bin/check` | Check formatting, lints and types for Rust and TypeScript |
+| `bin/db` | Open a PostgreSQL console |
 
 ## Services
 
@@ -34,7 +39,7 @@ The script creates `.env` with random secrets and starts every service. The firs
 
 ## Configuration
 
-These variables live in `.env`. Run `docker compose up -d` after changing them.
+These variables live in `.env`. Run `bin/restart` after changing them.
 
 | Variable | Purpose |
 |---|---|
@@ -50,7 +55,7 @@ versions that build it. Change both in the same commit.
 
 1. Set the new `laravel-rust` version in `Cargo.toml`.
 2. Set the matching [image tag](https://hub.docker.com/r/bezuidenhout/laravel-rust/tags) in `compose.yaml`.
-3. Run `docker compose up -d` and `docker compose exec app cargo test`.
+3. Run `bin/restart`, `bin/test` and `bin/check`.
 
 Minor versions can contain breaking changes until Laravel for Rust 1.0. Read the
 [upgrade guide](https://github.com/laravel/rust-framework/blob/0.x/UPGRADE.md) first.
@@ -60,7 +65,7 @@ Minor versions can contain breaking changes until Laravel for Rust 1.0. Read the
 1. Copy the repository into a folder with the new project name.
 2. Change `name` under `[package]` in `Cargo.toml`. Keep `app` as the name under `[lib]`.
 3. Change `APP_NAME` in `.env.example`.
-4. Run `./setup.sh`.
+4. Run `bin/setup`.
 
 ## Contributing
 
