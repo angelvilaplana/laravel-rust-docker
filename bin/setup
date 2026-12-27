@@ -4,12 +4,9 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 create_docker_environment_file() {
-    (
-        umask 077
-        sed -e "s|^USER_ID=.*|USER_ID=$(id -u)|" \
-            -e "s|^GROUP_ID=.*|GROUP_ID=$(id -g)|" \
-            .env.example > .env
-    )
+    sed -e "s|^USER_ID=.*|USER_ID=$(id -u)|" \
+        -e "s|^GROUP_ID=.*|GROUP_ID=$(id -g)|" \
+        .env.example > .env
 }
 
 create_application() {
@@ -34,9 +31,12 @@ configure_vite_for_docker() {
 }
 
 create_application_environment_file() {
+    local application_key
+    application_key="base64:$(docker compose run --rm --no-deps -T --entrypoint openssl app rand -base64 32)"
+
     (
         umask 077
-        sed "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" app/.env.example > app/.env
+        sed "s|^APP_KEY=.*|APP_KEY=${application_key}|" app/.env.example > app/.env
     )
 }
 

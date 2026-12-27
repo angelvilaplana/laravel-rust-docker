@@ -8,7 +8,6 @@ official Laravel installer creates your application in `app/`, and Rust and Node
 - Linux, macOS or Windows with WSL 2
 - [Git](https://git-scm.com/downloads)
 - [Docker](https://docs.docker.com/get-started/get-docker/) with Docker Compose 2 or later
-- OpenSSL
 
 ## Quick start
 
