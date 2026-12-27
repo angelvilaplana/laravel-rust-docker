@@ -40,16 +40,16 @@ These variables live in `.env`. Run `docker compose up -d` after changing them.
 |---|---|
 | `APP_NAME` | Application name |
 | `APP_PORT`, `VITE_PORT` | Host ports. Change them to run several projects at once |
-| `DOCKER_IMAGE_TAG` | Rust, Node and Laravel CLI versions |
 
 `DB_PASSWORD` is only applied when the database is created. Changing it later does not update an existing database.
 
 ## Upgrading Laravel
 
-`Cargo.toml` decides the Laravel version, and `DOCKER_IMAGE_TAG` decides the tools that build it.
+`Cargo.toml` decides the Laravel version, and the image tag in `compose.yaml` decides the Rust, Node and Laravel CLI
+versions that build it. Change both in the same commit.
 
 1. Set the new `laravel-rust` version in `Cargo.toml`.
-2. Set the matching [image tag](https://hub.docker.com/r/bezuidenhout/laravel-rust/tags) in `.env` and `.env.example`.
+2. Set the matching [image tag](https://hub.docker.com/r/bezuidenhout/laravel-rust/tags) in `compose.yaml`.
 3. Run `docker compose up -d` and `docker compose exec app cargo test`.
 
 Minor versions can contain breaking changes until Laravel for Rust 1.0. Read the
