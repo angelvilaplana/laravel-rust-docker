@@ -3,7 +3,6 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-docker compose exec app rustup component add rustfmt clippy
 bin/cargo fmt --check
 bin/cargo clippy --all-targets -- -D warnings
 bin/npm run check

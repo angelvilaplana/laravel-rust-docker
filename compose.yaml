@@ -1,5 +1,5 @@
 x-app: &app
-    image: bezuidenhout/laravel-rust:laravel-0.7.0-rust-1.100.1
+    image: ${COMPOSE_PROJECT_NAME}-app
     init: true
     working_dir: /laravel/app
     environment:
@@ -11,6 +11,11 @@ x-app: &app
 services:
     app:
         <<: *app
+        build:
+            context: docker
+            args:
+                USER_ID: ${USER_ID:?Run bin/setup first}
+                GROUP_ID: ${GROUP_ID:?Run bin/setup first}
         ports:
             - '127.0.0.1:${APP_PORT:-8000}:8000'
             - '127.0.0.1:${VITE_PORT:-5173}:${VITE_PORT:-5173}'
@@ -27,6 +32,7 @@ services:
             start_period: 15m
     scheduler:
         <<: *app
+        pull_policy: never
         command: ['npm', 'run', 'dev:schedule']
         depends_on:
             app:

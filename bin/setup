@@ -10,7 +10,9 @@ create_environment_file() {
 
     (
         umask 077
-        sed -e "s|^APP_KEY=.*|APP_KEY=${application_key}|" \
+        sed -e "s|^USER_ID=.*|USER_ID=$(id -u)|" \
+            -e "s|^GROUP_ID=.*|GROUP_ID=$(id -g)|" \
+            -e "s|^APP_KEY=.*|APP_KEY=${application_key}|" \
             -e "s|^DB_PASSWORD=.*|DB_PASSWORD=${database_password}|" \
             .env.example > .env
     )
@@ -20,4 +22,5 @@ if [[ ! -f .env ]]; then
     create_environment_file
 fi
 
+docker compose build
 bin/start
