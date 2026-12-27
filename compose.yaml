@@ -1,0 +1,59 @@
+x-app: &app
+    image: bezuidenhout/laravel-rust:${DOCKER_IMAGE_TAG:?Run ./setup.sh first}
+    init: true
+    working_dir: /laravel/app
+    environment:
+        VITE_PORT: ${VITE_PORT:-5173}
+    volumes:
+        - .:/laravel/app
+        - cargo-registry:/usr/local/cargo/registry
+
+services:
+    app:
+        <<: *app
+        ports:
+            - '127.0.0.1:${APP_PORT:-8000}:8000'
+            - '127.0.0.1:${VITE_PORT:-5173}:${VITE_PORT:-5173}'
+        depends_on:
+            db:
+                condition: service_healthy
+            cache:
+                condition: service_healthy
+        healthcheck:
+            test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:8000/up']
+            interval: 10s
+            timeout: 5s
+            retries: 3
+            start_period: 15m
+    scheduler:
+        <<: *app
+        command: ['npm', 'run', 'dev:schedule']
+        depends_on:
+            app:
+                condition: service_healthy
+
+    db:
+        image: postgres:19-alpine
+        environment:
+            POSTGRES_USER: ${DB_USERNAME:?Set DB_USERNAME in .env}
+            POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+            POSTGRES_DB: ${DB_DATABASE:?Set DB_DATABASE in .env}
+        volumes:
+            - pgdata:/var/lib/postgresql
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+            interval: 5s
+            timeout: 5s
+            retries: 10
+
+    cache:
+        image: valkey/valkey:9-alpine
+        healthcheck:
+            test: ['CMD', 'valkey-cli', 'ping']
+            interval: 5s
+            timeout: 5s
+            retries: 10
+
+volumes:
+    cargo-registry:
+    pgdata:
