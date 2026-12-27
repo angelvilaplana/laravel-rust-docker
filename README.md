@@ -1,22 +1,33 @@
 # Laravel Rust Docker
 
-A ready-to-use template for [Laravel for Rust](https://laravel.com/rust/docs) projects with Docker Compose, React,
-TypeScript and Tailwind. Docker is the only requirement: Rust and Node run inside the container.
+A minimal base for local development of [Laravel for Rust](https://laravel.com/rust/docs) projects with Docker Compose,
+React, TypeScript and Tailwind. Rust and Node run inside the container.
 
-## Getting started
+## Requirements
+
+- Linux, macOS or Windows with WSL 2
+- [Git](https://git-scm.com/downloads)
+- [Docker](https://docs.docker.com/get-started/get-docker/) with Docker Compose 2 or later
+- OpenSSL
+
+## Quick start
 
 ```sh
+git clone https://github.com/angelvilaplana/laravel-rust-docker.git
+cd laravel-rust-docker
 bin/setup
 ```
 
-The script creates `.env` with random secrets and starts every service. The first build takes a few minutes. Then open
-<http://localhost:8000>.
+Then open <http://localhost:8000>. The first build takes a few minutes.
+
+`bin/setup` creates `.env` with random secrets and your user and group IDs, builds the image and starts every service.
+If port 8000 or 5173 is in use, change `APP_PORT` or `VITE_PORT` in `.env` and run `bin/start`.
 
 ## Commands
 
 | Command | Purpose |
 |---|---|
-| `bin/setup` | Create `.env` with random secrets and start the project |
+| `bin/setup` | Create `.env` if it is missing, build the image and start the project |
 | `bin/start` | Start every service |
 | `bin/stop` | Stop every service and keep the data |
 | `bin/restart` | Stop and start every service, applying `.env` changes |
@@ -45,17 +56,18 @@ These variables live in `.env`. Run `bin/restart` after changing them.
 |---|---|
 | `APP_NAME` | Application name |
 | `APP_PORT`, `VITE_PORT` | Host ports. Change them to run several projects at once |
+| `USER_ID`, `GROUP_ID` | Owner of the files created in the container. Run `bin/setup` after changing them |
 
 `DB_PASSWORD` is only applied when the database is created. Changing it later does not update an existing database.
 
 ## Upgrading Laravel
 
-`Cargo.toml` decides the Laravel version, and the image tag in `compose.yaml` decides the Rust, Node and Laravel CLI
-versions that build it. Change both in the same commit.
+`Cargo.toml` decides the Laravel version, and the image tag in `docker/Dockerfile` decides the Rust, Node and Laravel
+CLI versions that build it. Change both in the same commit.
 
 1. Set the new `laravel-rust` version in `Cargo.toml`.
-2. Set the matching [image tag](https://hub.docker.com/r/bezuidenhout/laravel-rust/tags) in `compose.yaml`.
-3. Run `bin/restart`, `bin/test` and `bin/check`.
+2. Set the matching [image tag](https://hub.docker.com/r/bezuidenhout/laravel-rust/tags) in `docker/Dockerfile`.
+3. Run `bin/setup`, `bin/test` and `bin/check`.
 
 Minor versions can contain breaking changes until Laravel for Rust 1.0. Read the
 [upgrade guide](https://github.com/laravel/rust-framework/blob/0.x/UPGRADE.md) first.
