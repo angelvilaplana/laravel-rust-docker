@@ -8,7 +8,6 @@ create_docker_environment_file() {
         umask 077
         sed -e "s|^USER_ID=.*|USER_ID=$(id -u)|" \
             -e "s|^GROUP_ID=.*|GROUP_ID=$(id -g)|" \
-            -e "s|^DB_PASSWORD=.*|DB_PASSWORD=$(openssl rand -hex 32)|" \
             .env.example > .env
     )
 }
