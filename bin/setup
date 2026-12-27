@@ -22,17 +22,16 @@ create_application() {
 configure_vite_for_docker() {
     local vite_configuration=app/vite.config.ts
 
-    sed -i.original \
-        "s|^\( *\)host: 'localhost',$|\1host: '0.0.0.0', port: Number(process.env.VITE_PORT), strictPort: true, hmr: { host: 'localhost', clientPort: Number(process.env.VITE_PORT) },|" \
-        "${vite_configuration}"
+    sed -i.original "s|^\( *\)host: 'localhost',$|\1host: '0.0.0.0',\\
+\1port: Number(process.env.VITE_PORT),\\
+\1strictPort: true,\\
+\1hmr: { host: 'localhost', clientPort: Number(process.env.VITE_PORT) },|" "${vite_configuration}"
     rm "${vite_configuration}.original"
 
     if ! grep -q 'process.env.VITE_PORT' "${vite_configuration}"; then
         echo "Could not configure Vite for Docker in ${vite_configuration}" >&2
         exit 1
     fi
-
-    docker compose run --rm --no-deps --entrypoint npm app run check:fix
 }
 
 create_application_environment_file() {
