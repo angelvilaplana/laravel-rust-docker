@@ -3,9 +3,12 @@ x-app: &app
     init: true
     working_dir: /laravel/app
     environment:
+        APP_URL: http://localhost:${APP_PORT:-8000}
+        DATABASE_URL: postgres://${DB_USERNAME:?Run bin/setup first}:${DB_PASSWORD:?Run bin/setup first}@db:5432/${DB_DATABASE:?Run bin/setup first}
+        REDIS_URL: redis://cache:6379
         VITE_PORT: ${VITE_PORT:-5173}
     volumes:
-        - .:/laravel/app
+        - .:/laravel
         - cargo-registry:/usr/local/cargo/registry
 
 services:
@@ -30,10 +33,29 @@ services:
             timeout: 5s
             retries: 3
             start_period: 15m
+
     scheduler:
         <<: *app
         pull_policy: never
-        command: ['npm', 'run', 'dev:schedule']
+        command:
+            - npx
+            - nodemon
+            - --watch
+            - src
+            - --watch
+            - database
+            - --watch
+            - Cargo.toml
+            - --watch
+            - Cargo.lock
+            - --watch
+            - .env
+            - --ext
+            - rs,sql,toml,lock,env
+            - --signal
+            - SIGTERM
+            - --exec
+            - cargo run --quiet -- schedule:work
         depends_on:
             app:
                 condition: service_healthy
@@ -41,9 +63,9 @@ services:
     db:
         image: postgres:19-alpine
         environment:
-            POSTGRES_USER: ${DB_USERNAME:?Run bin/setup first}
-            POSTGRES_PASSWORD: ${DB_PASSWORD:?Run bin/setup first}
-            POSTGRES_DB: ${DB_DATABASE:?Run bin/setup first}
+            POSTGRES_USER: ${DB_USERNAME}
+            POSTGRES_PASSWORD: ${DB_PASSWORD}
+            POSTGRES_DB: ${DB_DATABASE}
         volumes:
             - pgdata:/var/lib/postgresql
         healthcheck:

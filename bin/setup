@@ -3,24 +3,57 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-create_environment_file() {
-    local application_key database_password
-    application_key="base64:$(openssl rand -base64 32)"
-    database_password="$(openssl rand -hex 32)"
-
+create_docker_environment_file() {
     (
         umask 077
         sed -e "s|^USER_ID=.*|USER_ID=$(id -u)|" \
             -e "s|^GROUP_ID=.*|GROUP_ID=$(id -g)|" \
-            -e "s|^APP_KEY=.*|APP_KEY=${application_key}|" \
-            -e "s|^DB_PASSWORD=.*|DB_PASSWORD=${database_password}|" \
+            -e "s|^DB_PASSWORD=.*|DB_PASSWORD=$(openssl rand -hex 32)|" \
             .env.example > .env
     )
 }
 
+create_application() {
+    docker compose run --rm --no-deps --workdir /laravel --entrypoint bash app \
+        -c 'source ~/.config/laravel-cli/env.sh && laravel new app --rust'
+    configure_vite_for_docker
+}
+
+configure_vite_for_docker() {
+    local vite_configuration=app/vite.config.ts
+
+    sed -i.original \
+        "s|^\( *\)host: 'localhost',$|\1host: '0.0.0.0', port: Number(process.env.VITE_PORT), strictPort: true, hmr: { host: 'localhost', clientPort: Number(process.env.VITE_PORT) },|" \
+        "${vite_configuration}"
+    rm "${vite_configuration}.original"
+
+    if ! grep -q 'process.env.VITE_PORT' "${vite_configuration}"; then
+        echo "Could not configure Vite for Docker in ${vite_configuration}" >&2
+        exit 1
+    fi
+
+    docker compose run --rm --no-deps --entrypoint npm app run check:fix
+}
+
+create_application_environment_file() {
+    (
+        umask 077
+        sed "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" app/.env.example > app/.env
+    )
+}
+
 if [[ ! -f .env ]]; then
-    create_environment_file
+    create_docker_environment_file
 fi
 
 docker compose build
+
+if [[ ! -f app/Cargo.toml ]]; then
+    create_application
+fi
+
+if [[ ! -f app/.env ]]; then
+    create_application_environment_file
+fi
+
 bin/start
