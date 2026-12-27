@@ -81,7 +81,12 @@ Minor versions can contain breaking changes until Laravel for Rust 1.0. Read the
 
 ## Contributing
 
-Read the mandatory rules in [AGENTS.md](AGENTS.md) before contributing.
+Issues and pull requests are welcome. This project is a minimal base, so please keep application features out of it.
+
+1. Fork the repository and create a branch.
+2. Write everything in English, and use clear names instead of code comments.
+3. Run `bin/check` and `bin/test`.
+4. Open a pull request that explains what changes and why.
 
 ## Credits
 
