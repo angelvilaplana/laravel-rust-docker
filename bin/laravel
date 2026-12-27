@@ -3,4 +3,4 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-docker compose exec app cargo run --quiet -- "${@:-list}"
+bin/cargo run --quiet -- "${@:-list}"
