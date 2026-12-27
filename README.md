@@ -63,13 +63,6 @@ If your application needs its own repository, add `/app/` to the root `.gitignor
 | `bin/check` | Check formatting, lints and types for Rust and TypeScript |
 | `bin/db` | Open a PostgreSQL console |
 
-Deleting the project folder keeps its database, and cloning it again into a folder with the same name reuses it. To
-start from scratch, run this in the project folder. It permanently deletes the project's database:
-
-```sh
-docker compose down -v
-```
-
 ## Services
 
 - `app`: web server, queue worker and Vite, reloaded on every change.
